@@ -72,13 +72,13 @@ void Slider::draw(sf::RenderTarget & target, sf::RenderStates states) const
 	target.draw(*grasper, states);
 }
 
-void Slider::Update(sf::Vector2i mousePos, sf::Event* eventPointer)
+void Slider::Update(sf::Vector2i mousePos, std::optional<sf::Event> eventPointer)
 {
 	if (grasper->getGlobalBounds().contains(static_cast<sf::Vector2f>(mousePos)) || mouseButtonPressed)
 	{
-		if (eventPointer->type == sf::Event::MouseButtonPressed)
+		if (const auto* keyPressed = eventPointer->getIf<sf::Event::MouseButtonPressed>())
 		{
-			if (eventPointer->mouseButton.button == sf::Mouse::Left)
+			if (keyPressed->button == sf::Mouse::Button::Left)
 			{
 				oldMousePositionX = mousePos.x;
 				oldMousePositionY = mousePos.y;
@@ -87,25 +87,25 @@ void Slider::Update(sf::Vector2i mousePos, sf::Event* eventPointer)
 
 		}
 
-		if (eventPointer->type == sf::Event::MouseButtonReleased)
+		if (const auto* keyReleased = eventPointer->getIf<sf::Event::MouseButtonReleased>())
 		{
-			if (eventPointer->mouseButton.button == sf::Mouse::Left)
+			if (keyReleased->button == sf::Mouse::Button::Left)
 			{
 				mouseButtonPressed = false;
 			}
 		}
 
-		if (eventPointer->type == sf::Event::MouseMoved && sf::Mouse::isButtonPressed(sf::Mouse::Left))
+		if (const auto* mouseMoved = eventPointer->getIf<sf::Event::MouseMoved>())
 		{
 			if (sliderOrient == sliderOrientation::horizontal)
 			{
-				if (grasper->getPosition().x + eventPointer->mouseMove.x - oldMousePositionX + grasper->getSize().x <= slider->getPosition().x + slider->getSize().x && grasper->getPosition().x + eventPointer->mouseMove.x - oldMousePositionX >= slider->getPosition().x)
+				if (grasper->getPosition().x + mouseMoved->position.x - oldMousePositionX + grasper->getSize().x <= slider->getPosition().x + slider->getSize().x && grasper->getPosition().x + mouseMoved->position.x - oldMousePositionX >= slider->getPosition().x)
 				{
 					float grasperOldXPos = grasper->getPosition().x;
-					grasper->setPosition(grasper->getPosition().x + eventPointer->mouseMove.x - oldMousePositionX, grasper->getPosition().y);
-					sliderAfterGrasper->setPosition(grasper->getPosition().x, sliderAfterGrasper->getPosition().y);
+					grasper->setPosition(sf::Vector2f(grasper->getPosition().x + mouseMoved->position.x - oldMousePositionX, grasper->getPosition().y));
+					sliderAfterGrasper->setPosition(sf::Vector2f(grasper->getPosition().x, sliderAfterGrasper->getPosition().y));
 					sliderAfterGrasper->setSize(sf::Vector2f(sliderAfterGrasper->getSize().x - (grasper->getPosition().x - grasperOldXPos), sliderAfterGrasper->getSize().y));
-					oldMousePositionX = eventPointer->mouseMove.x;
+					oldMousePositionX = mouseMoved->position.x;
 
 					value = (grasper->getPosition().x + (grasper->getSize().x / 2.f) - slider->getPosition().x) / (slider->getSize().x);
 					
@@ -113,13 +113,13 @@ void Slider::Update(sf::Vector2i mousePos, sf::Event* eventPointer)
 			}
 			else if (sliderOrient == sliderOrientation::vertical)
 			{
-				if (grasper->getPosition().y + eventPointer->mouseMove.y - oldMousePositionY + grasper->getSize().y <= slider->getPosition().y + slider->getSize().y && grasper->getPosition().y + eventPointer->mouseMove.y - oldMousePositionY >= slider->getPosition().y)
+				if (grasper->getPosition().y + mouseMoved->position.y - oldMousePositionY + grasper->getSize().y <= slider->getPosition().y + slider->getSize().y && grasper->getPosition().y + mouseMoved->position.y - oldMousePositionY >= slider->getPosition().y)
 				{
 					float grasperOldYPos = grasper->getPosition().y;
-					grasper->setPosition(grasper->getPosition().x, grasper->getPosition().y + eventPointer->mouseMove.y - oldMousePositionY);
-					sliderAfterGrasper->setPosition(sliderAfterGrasper->getPosition().x, grasper->getPosition().y);
+					grasper->setPosition(sf::Vector2f(grasper->getPosition().x, grasper->getPosition().y + mouseMoved->position.y - oldMousePositionY));
+					sliderAfterGrasper->setPosition(sf::Vector2f(sliderAfterGrasper->getPosition().x, grasper->getPosition().y));
 					sliderAfterGrasper->setSize(sf::Vector2f(sliderAfterGrasper->getSize().x, sliderAfterGrasper->getSize().y - (grasper->getPosition().y - grasperOldYPos)));
-					oldMousePositionY = eventPointer->mouseMove.y;
+					oldMousePositionY = mouseMoved->position.y;
 
 					value = (grasper->getPosition().y + (grasper->getSize().y / 2.f) - slider->getPosition().y) / (slider->getSize().y);
 					
@@ -144,15 +144,15 @@ void Slider::SetValue(float value)
 		case sliderOrientation::horizontal:
 			grasperOldXPos = grasper->getPosition().x;
 			newX = slider->getPosition().x - grasper->getSize().x/2.f + (slider->getSize().x * value);
-			grasper->setPosition(newX, grasper->getPosition().y);
-			sliderAfterGrasper->setPosition(grasper->getPosition().x, sliderAfterGrasper->getPosition().y);
+			grasper->setPosition(sf::Vector2f(newX, grasper->getPosition().y));
+			sliderAfterGrasper->setPosition(sf::Vector2f(grasper->getPosition().x, sliderAfterGrasper->getPosition().y));
 			sliderAfterGrasper->setSize(sf::Vector2f(sliderAfterGrasper->getSize().x - (grasper->getPosition().x - grasperOldXPos), sliderAfterGrasper->getSize().y));
 		break;
 		case sliderOrientation::vertical:
 			grasperOldYPos = grasper->getPosition().y;
 			newY = slider->getPosition().y - grasper->getSize().y / 2.f + (slider->getSize().y * value);
-			grasper->setPosition(grasper->getPosition().x,newY);
-			sliderAfterGrasper->setPosition(sliderAfterGrasper->getPosition().x, grasper->getPosition().y);
+			grasper->setPosition(sf::Vector2f(grasper->getPosition().x, newY));
+			sliderAfterGrasper->setPosition(sf::Vector2f(sliderAfterGrasper->getPosition().x, grasper->getPosition().y));
 			sliderAfterGrasper->setSize(sf::Vector2f(sliderAfterGrasper->getSize().x, sliderAfterGrasper->getSize().y - (grasper->getPosition().y - grasperOldYPos)));
 		break;
 	}

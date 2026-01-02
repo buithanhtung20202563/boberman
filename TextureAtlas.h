@@ -39,7 +39,9 @@ public:
 	/// <param name="sprite">reference to sprite</param>
 	/// <param name="index">index of texture to change</param>
 	void SetSpriteTextureByIndex(sf::Sprite &sprite, size_t index = 0);
-	
+	// Create a sprite initialized with texture and rect for given index
+	sf::Sprite CreateSpriteByIndex(size_t index = 0);
+
 private:
 	sf::Texture m_texture;
 	size_t m_count;

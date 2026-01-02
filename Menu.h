@@ -15,32 +15,32 @@ public:
 	void Run();
 
 private:
-	Game* m_game;
+	Game *m_game;
 
 	void draw();
 	void processEvents();
 
-	Button* m_buttonsPointers[4];
-	Button* m_optionReturnButton;
+	Button *m_buttonsPointers[4];
+	Button *m_optionReturnButton;
 
-	Slider* m_playersSlider;
-	Slider* m_volumeSlider;
+	Slider *m_playersSlider;
+	Slider *m_volumeSlider;
 
 	float playersLives, volume;
-	std::unique_ptr<sf::Text> optionsText[4];
+	std::vector<sf::Text> optionsText;
 	sf::Texture m_backgroundTexture;
-	sf::Sprite m_backgroundSprite;
+	std::unique_ptr<sf::Sprite> m_backgroundSprite;
 
 	sf::Texture m_pigamesLogoTexture;
-	sf::Sprite m_pigamesLogoSprite;
+	std::unique_ptr<sf::Sprite> m_pigamesLogoSprite;
 
 	sf::Texture m_gameLogoTexture;
-	sf::Sprite m_gameLogoSprite;
+	std::unique_ptr<sf::Sprite> m_gameLogoSprite;
 
 	sf::Font m_font;
 	std::unique_ptr<sf::Text> m_gameVersion;
 
-	sf::RenderWindow* m_window;
+	sf::RenderWindow *m_window;
 
 	bool m_exit;
 
@@ -50,9 +50,8 @@ private:
 	sf::Music m_music;
 
 	bool m_credits;
-	sf::Sprite m_creditsSprite;
+	std::unique_ptr<sf::Sprite> m_creditsSprite;
 	sf::Texture m_creditsTexture;
 
 	bool m_options;
-
 };

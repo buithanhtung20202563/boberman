@@ -12,7 +12,7 @@ public:
 	~Slider();
 
 	virtual void draw(sf::RenderTarget & target, sf::RenderStates states) const;
-	void Update(sf::Vector2i mousePos, sf::Event* eventPoitner);
+	void Update(sf::Vector2i mousePos, std::optional<sf::Event> eventPointer);
 
 	void SetValue(float value);
 	float GetValue() const;

@@ -5,7 +5,6 @@
 #include "Animator.h"
 #include "Bomb.h"
 
-
 class Player : public sf::Drawable, public PhysicalBody
 {
 public:
@@ -16,7 +15,7 @@ public:
 
 	/// Sets animator
 	/// <param name="animator">animator</param>
-	void SetAnimator(Animator& animator, size_t width, size_t height);
+	void SetAnimator(Animator &animator, size_t width, size_t height);
 	/// Sets respawns count
 	/// <param name="respawns"> respawns </param>
 	void SetRespawns(short respawns);
@@ -37,13 +36,13 @@ public:
 
 	bool HasBomb() const;
 
-	Bomb* GetBomb() const;
+	Bomb *GetBomb() const;
 
 	/// Sends the information about action key down (plant the bomb)
 	void OnActionKeyPressed();
-	void SetUpBomb(TextureAtlas* atlasBomb, TextureAtlas* atlasRay);
+	void SetUpBomb(TextureAtlas *atlasBomb, TextureAtlas *atlasRay);
 
-	void SetLevelPointer(Level * level);
+	void SetLevelPointer(Level *level);
 
 	/// Update player position, update states etc...
 	/// <param name="dt">delta time in seconds</param>
@@ -58,7 +57,7 @@ public:
 
 	void SetColor(int i);
 
-	Ray* GetRay(unsigned int side) const;
+	Ray *GetRay(unsigned int side) const;
 
 	bool GetIsAlive() const;
 	void SetIsAlive(bool var);
@@ -89,15 +88,15 @@ public:
 	void SetVolume(float volume);
 
 private:
-	Level * level;
+	Level *level;
 	std::unique_ptr<sf::Sprite> m_sprite;
-	Animator* m_animator;
+	Animator *m_animator;
 
-	Bomb * m_bomb;
-	Animator* m_bombAnimator;
-	TextureAtlas* m_bombTextureAtlas;
+	Bomb *m_bomb;
+	Animator *m_bombAnimator;
+	TextureAtlas *m_bombTextureAtlas;
 
-	TextureAtlas * m_bombRayTextureAtlas;
+	TextureAtlas *m_bombRayTextureAtlas;
 	short m_respawns;
 	short m_maxNumberOfRespawns;
 	bool m_canBeDamaged;
@@ -114,14 +113,14 @@ private:
 
 	sf::Vector2i m_bombCollidingWithLevelCoords;
 
-	virtual void draw(sf::RenderTarget & target, sf::RenderStates states) const override;
+	virtual void draw(sf::RenderTarget &target, sf::RenderStates states) const override;
 	void endGame();
 	void managePlayersTextureDirection();
 
 	bool m_win;
 
-	sf::Sound m_soundHit;
-	sf::Sound m_soundPlant;
+	std::unique_ptr<sf::Sound> m_soundHit;
+	std::unique_ptr<sf::Sound> m_soundPlant;
 	sf::SoundBuffer m_soundBufferHit;
 	sf::SoundBuffer m_soundBufferPlant;
 };

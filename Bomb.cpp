@@ -1,9 +1,10 @@
 #include "Bomb.h"
 
+static sf::Texture s_dummyBombTexture;
 
 Bomb::Bomb(bool setColor)
-	:m_state(State::waitingForExplosion),
-	m_isMoving(false)
+	: m_state(State::waitingForExplosion),
+	  m_isMoving(false)
 {
 	m_detonationClock.restart();
 	m_rays.resize(4);
@@ -15,12 +16,14 @@ Bomb::Bomb(bool setColor)
 		std::exit(1);
 	}
 	m_explosionSound = std::make_unique<sf::Sound>(m_soundBuffer);
-	
 
-  if (setColor)
+	// Ensure sprite exists (SFML3 has no default ctor)
+	if (!m_sprite)
+		m_sprite = std::make_unique<sf::Sprite>(s_dummyBombTexture);
+
+	if (setColor)
 		m_sprite->setColor(sf::Color(243, 197, 48));
 }
-
 
 Bomb::~Bomb()
 {
@@ -30,7 +33,7 @@ Bomb::~Bomb()
 	delete m_animator;
 }
 
-void Bomb::SetAnimator(Animator & animator, size_t width, size_t height)
+void Bomb::SetAnimator(Animator &animator, size_t width, size_t height)
 {
 	float w = static_cast<float>(width);
 	float h = static_cast<float>(height);
@@ -53,7 +56,7 @@ void Bomb::SetRayOnScreenTime(sf::Time time)
 	m_rayOnScreenTime = time;
 }
 
-bool Bomb::IsObjectInRay(PhysicalBody & physicalBody)
+bool Bomb::IsObjectInRay(PhysicalBody &physicalBody)
 {
 	if (m_rays[0] != nullptr)
 	{
@@ -74,7 +77,6 @@ bool Bomb::IsObjectInRay(PhysicalBody & physicalBody)
 		}
 	}
 
-
 	return false;
 }
 
@@ -88,17 +90,16 @@ void Bomb::SetPosition(int x, int y)
 	x = m_positionInTilesCoordsX = x / TILE_SIZE;
 	y = m_positionInTilesCoordsY = y / TILE_SIZE;
 
-	SetPositionX(static_cast<float>(x)*TILE_SIZE + TILE_SIZE/2);
-	SetPositionY(static_cast<float>(y)*TILE_SIZE + TILE_SIZE/2);
-
+	SetPositionX(static_cast<float>(x) * TILE_SIZE + TILE_SIZE / 2);
+	SetPositionY(static_cast<float>(y) * TILE_SIZE + TILE_SIZE / 2);
 }
 
-void Bomb::SetUpRay(TextureAtlas * atlas)
+void Bomb::SetUpRay(TextureAtlas *atlas)
 {
 	m_rayTextureAtlas = atlas;
 }
 
-void Bomb::SetLevelPointer(Level * level)
+void Bomb::SetLevelPointer(Level *level)
 {
 	this->level = level;
 }
@@ -122,18 +123,16 @@ void Bomb::Update(float dt)
 	{
 		m_state = State::exploded;
 
-        for(unsigned int i=0;i < m_tilesToDeleteAfterExplosion.size();i++)
-            level->DestroyTile(m_tilesToDeleteAfterExplosion[i].first, m_tilesToDeleteAfterExplosion[i].second);
+		for (unsigned int i = 0; i < m_tilesToDeleteAfterExplosion.size(); i++)
+			level->DestroyTile(m_tilesToDeleteAfterExplosion[i].first, m_tilesToDeleteAfterExplosion[i].second);
 	}
-
 
 	if (m_state == State::exploding)
 		for (unsigned int i = 0; i < m_rays.size(); i++)
 			m_rays[i]->Update(dt);
-
 }
 
-Ray* Bomb::GetRayPhysicalBody(unsigned int side)
+Ray *Bomb::GetRayPhysicalBody(unsigned int side)
 {
 	return m_rays[side];
 }
@@ -143,7 +142,7 @@ int Bomb::GetPositionInTileCoordinatesX()
 	return m_positionInTilesCoordsX;
 }
 
-int * Bomb::GetPositionPointerInTileCoordinatesX()
+int *Bomb::GetPositionPointerInTileCoordinatesX()
 {
 	return &m_positionInTilesCoordsX;
 }
@@ -153,14 +152,14 @@ int Bomb::GetPositionInTileCoordinatesY()
 	return m_positionInTilesCoordsY;
 }
 
-int * Bomb::GetPositionPointerInTileCoordinatesY()
+int *Bomb::GetPositionPointerInTileCoordinatesY()
 {
 	return &m_positionInTilesCoordsY;
 }
 
 void Bomb::SetMoveDirection(sf::Vector2i direction)
 {
-	SetVelocity(SPEED * direction.x, SPEED*direction.y);
+	SetVelocity(SPEED * direction.x, SPEED * direction.y);
 	m_direction = direction;
 	m_isMoving = true;
 }
@@ -192,7 +191,7 @@ void Bomb::FixPosition()
 
 void Bomb::SetVolume(float volume)
 {
-  m_explosionSound->setVolume(volume);
+	m_explosionSound->setVolume(volume);
 }
 
 void Bomb::explode()
@@ -202,7 +201,7 @@ void Bomb::explode()
 	{
 		m_rays[i] = new Ray(static_cast<Ray::Side>(i));
 		m_rayAnimator = new Animator();
-		m_rayAnimator->AddAnimationState("explosion",*m_rayTextureAtlas, 0, m_rayTextureAtlas->GetCount() - 1);
+		m_rayAnimator->AddAnimationState("explosion", *m_rayTextureAtlas, 0, m_rayTextureAtlas->GetCount() - 1);
 		m_rays[i]->SetAnimator(*m_rayAnimator);
 		m_rays[i]->SetPosition(GetPositionX(), GetPositionY());
 		m_rays[i]->SetRaySpriteSize(getRaySizeAfterCollisions(static_cast<Ray::Side>(i)));
@@ -219,11 +218,11 @@ unsigned short Bomb::getRaySizeAfterCollisions(Ray::Side side)
 		for (int i = 1; i <= MAX_RAY_SIZE; ++i)
 		{
 			if (level->GetTile(m_positionInTilesCoordsX, m_positionInTilesCoordsY - i) <= TT::NONE_WITH_SHADOW)
-				size=i;
-			else break;
+				size = i;
+			else
+				break;
 		}
-		if (size != MAX_RAY_SIZE && m_positionInTilesCoordsY - size - 1 >= 0 && (level->GetTile(m_positionInTilesCoordsX, m_positionInTilesCoordsY - size - 1) == TT::TileType::WEAK_WALL
-			|| level->GetTile(m_positionInTilesCoordsX, m_positionInTilesCoordsY - size - 1) == TT::TileType::DOUBLE_WEAK_WALL))
+		if (size != MAX_RAY_SIZE && m_positionInTilesCoordsY - size - 1 >= 0 && (level->GetTile(m_positionInTilesCoordsX, m_positionInTilesCoordsY - size - 1) == TT::TileType::WEAK_WALL || level->GetTile(m_positionInTilesCoordsX, m_positionInTilesCoordsY - size - 1) == TT::TileType::DOUBLE_WEAK_WALL))
 			m_tilesToDeleteAfterExplosion.push_back(std::pair<int, int>(m_positionInTilesCoordsX, m_positionInTilesCoordsY - ++size));
 
 		break;
@@ -232,7 +231,8 @@ unsigned short Bomb::getRaySizeAfterCollisions(Ray::Side side)
 		{
 			if (level->GetTile(m_positionInTilesCoordsX, m_positionInTilesCoordsY + i) <= TT::NONE_WITH_SHADOW)
 				size = i;
-			else break;
+			else
+				break;
 		}
 		if (size != MAX_RAY_SIZE && m_positionInTilesCoordsY + size + 1 < level->GetHeight() && (level->GetTile(m_positionInTilesCoordsX, m_positionInTilesCoordsY + size + 1) == TT::TileType::WEAK_WALL || level->GetTile(m_positionInTilesCoordsX, m_positionInTilesCoordsY + size + 1) == TT::TileType::DOUBLE_WEAK_WALL))
 			m_tilesToDeleteAfterExplosion.push_back(std::pair<int, int>(m_positionInTilesCoordsX, m_positionInTilesCoordsY + ++size));
@@ -240,11 +240,12 @@ unsigned short Bomb::getRaySizeAfterCollisions(Ray::Side side)
 	case Ray::Left:
 		for (int i = 1; i <= MAX_RAY_SIZE; ++i)
 		{
-			if ( level->GetTile(m_positionInTilesCoordsX - i, m_positionInTilesCoordsY) <= TT::NONE_WITH_SHADOW)
+			if (level->GetTile(m_positionInTilesCoordsX - i, m_positionInTilesCoordsY) <= TT::NONE_WITH_SHADOW)
 			{
 				size = i;
 			}
-			else break;
+			else
+				break;
 		}
 
 		if (size != MAX_RAY_SIZE && (level->GetTile(m_positionInTilesCoordsX - size - 1, m_positionInTilesCoordsY) == TT::TileType::WEAK_WALL || level->GetTile(m_positionInTilesCoordsX - size - 1, m_positionInTilesCoordsY) == TT::TileType::DOUBLE_WEAK_WALL))
@@ -257,7 +258,8 @@ unsigned short Bomb::getRaySizeAfterCollisions(Ray::Side side)
 		{
 			if (level->GetTile(m_positionInTilesCoordsX + i, m_positionInTilesCoordsY) <= TT::NONE_WITH_SHADOW)
 				size = i;
-			else break;
+			else
+				break;
 		}
 		if (size != MAX_RAY_SIZE && (level->GetTile(m_positionInTilesCoordsX + size + 1, m_positionInTilesCoordsY) == TT::TileType::WEAK_WALL || level->GetTile(m_positionInTilesCoordsX + size + 1, m_positionInTilesCoordsY) == TT::TileType::DOUBLE_WEAK_WALL))
 			m_tilesToDeleteAfterExplosion.push_back(std::pair<int, int>(m_positionInTilesCoordsX + ++size, m_positionInTilesCoordsY));
@@ -267,11 +269,10 @@ unsigned short Bomb::getRaySizeAfterCollisions(Ray::Side side)
 		break;
 	}
 
-
 	return size;
 }
 
-void Bomb::draw(sf::RenderTarget & target, sf::RenderStates states) const
+void Bomb::draw(sf::RenderTarget &target, sf::RenderStates states) const
 {
 
 	target.draw(*this->m_sprite.get());

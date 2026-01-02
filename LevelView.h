@@ -1,6 +1,7 @@
 #pragma once
 #include <SFML/Graphics.hpp>
 #include <vector>
+#include <memory>
 #include "Level.h"
 #include "TextureAtlas.h"
 
@@ -22,7 +23,7 @@ public:
 	void ChangeTileTexture(size_t x, size_t y, TT::TileType tileNumber);
 
 private:
-	std::vector<std::vector<sf::Sprite>> m_data;
+	std::vector<std::vector<std::unique_ptr<sf::Sprite>>> m_data;
 	int TILE_SIZE;
 	TextureAtlas *m_atlas;
 	int size;

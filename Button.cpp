@@ -6,15 +6,24 @@ Button::Button(sf::Vector2f position, sf::Vector2i size, std::string pressTextur
 	m_position = position;
 	m_size = size;
 	
-	m_pressTexture.loadFromFile(pressTexture_src);
-	m_unpressTexture.loadFromFile(unpressTexture_src);
+	if (!m_pressTexture.loadFromFile(pressTexture_src))
+	{
+		std::cerr << "[!] Cannot load resource: '" << pressTexture_src << "'" << std::endl;
+	}
+	if (!m_unpressTexture.loadFromFile(unpressTexture_src))
+	{
+		std::cerr << "[!] Cannot load resource: '" << unpressTexture_src << "'" << std::endl;
+	}
 
 	m_pressSprite = std::make_unique<sf::Sprite>(m_pressTexture);
 	m_unpressSprite = std::make_unique<sf::Sprite>(m_unpressTexture);
 
 	m_pressSprite->setScale(sf::Vector2f((float)size.x / (float)m_pressTexture.getSize().x, (float)size.y / (float)m_pressTexture.getSize().y));
 	m_unpressSprite->setScale(sf::Vector2f((float)size.x / (float)m_pressTexture.getSize().x, (float)size.y / (float)m_pressTexture.getSize().y));
-	m_font.openFromFile("data/ahronbd.ttf");
+	if (!m_font.openFromFile("data/ahronbd.ttf"))
+	{
+		std::cerr << "[!] Cannot load resource: 'data/ahronbd.ttf'" << std::endl;
+	}
 
 	m_text = std::make_unique<sf::Text>(m_font);
 

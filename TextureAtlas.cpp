@@ -69,7 +69,18 @@ void TextureAtlas::SetSpriteTextureByIndex(sf::Sprite &sprite, size_t index)
 	int y = static_cast<int>(index / (m_rows)*m_cellHeight);
 
 	sprite.setTexture(m_texture);
-	sprite.setTextureRect(sf::IntRect(x, y, static_cast<int>(m_cellWidth), static_cast<int>(m_cellHeight)));
+	sprite.setTextureRect(sf::IntRect(sf::Vector2i(x, y), sf::Vector2i(static_cast<int>(m_cellWidth), static_cast<int>(m_cellHeight))));
 }
 
+sf::Sprite TextureAtlas::CreateSpriteByIndex(size_t index)
+{
+	sf::Sprite sprite(m_texture);
+	if (m_count == 0 || index >= m_count)
+		return sprite;
 
+	int x = static_cast<int>(index % (m_rows)*m_cellWidth);
+	int y = static_cast<int>(index / (m_rows)*m_cellHeight);
+
+	sprite.setTextureRect(sf::IntRect(sf::Vector2i(x, y), sf::Vector2i(static_cast<int>(m_cellWidth), static_cast<int>(m_cellHeight))));
+	return sprite;
+}
